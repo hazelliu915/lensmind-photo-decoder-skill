@@ -12,7 +12,15 @@ The goal is to help beginners understand why a photo works and how to shoot some
 
 ## What This Skill Can Do
 
-With a prepared sample image and Visual Annotation JSON, Codex can:
+When Codex can inspect the image directly, it can run the full workflow:
+
+1. analyze the sample image in plain language
+2. create Visual Annotation JSON v0.4
+3. validate the JSON schema
+4. render a teaching annotation image
+5. help decide whether the sample should enter a style library
+
+When Codex cannot inspect the image, use ChatGPT manual mode. In that mode, with a prepared sample image and Visual Annotation JSON, Codex can:
 
 1. validate the JSON schema
 2. fix small obvious JSON issues
@@ -20,7 +28,7 @@ With a prepared sample image and Visual Annotation JSON, Codex can:
 4. check whether labels are readable and avoid the face
 5. help decide whether the sample should enter a style library
 
-For full automatic text analysis from an uploaded image, you need to run this skill with a vision-capable AI model or first use ChatGPT to generate the analysis and JSON using the prompts in `skill/lensmind-photo-decoder/references`.
+The local scripts are deterministic and do not include a vision model. Full automatic text analysis requires running the skill inside a vision-capable AI environment, or connecting your own app to a vision-capable API later.
 
 ## Folder Structure
 
@@ -47,7 +55,15 @@ workspace-template/
 samples/portrait/portrait-1.jpg
 ```
 
-3. Use the prompt in:
+3. In Codex direct mode, ask:
+
+```text
+Use $lensmind-photo-decoder. I added portrait-1.jpg. Please run the full Photo Decoder workflow: analyze, create JSON, validate, render, and tell me whether it should enter the style library.
+```
+
+If Codex cannot inspect the image, use ChatGPT manual mode:
+
+4. Use the prompt in:
 
 ```text
 skill/lensmind-photo-decoder/references/visual-annotation-json-v0.4.md
@@ -55,19 +71,19 @@ skill/lensmind-photo-decoder/references/visual-annotation-json-v0.4.md
 
 Ask ChatGPT to generate JSON for the same `image_id`.
 
-4. Save the JSON as:
+5. Save the JSON as:
 
 ```text
 annotations/portrait-1.json
 ```
 
-5. Validate:
+6. Validate:
 
 ```powershell
 python skill/lensmind-photo-decoder/scripts/validate_annotations.py --root "path\to\your\workspace"
 ```
 
-6. Render:
+7. Render:
 
 ```powershell
 python skill/lensmind-photo-decoder/scripts/render_annotations.py --root "path\to\your\workspace"
@@ -107,7 +123,7 @@ If the skill is not installed globally, you can still point Codex to the local s
 
 The rendering step is deterministic and local.
 
-The first text analysis step requires a vision-capable AI model because the model must actually see the photo. If you are using ChatGPT, upload one photo and use the prompts in `references/`. If you later connect LensMind to a vision API, this same workflow can become fully automatic.
+The first text analysis step requires a vision-capable AI model because the model must actually see the photo. In this Codex workflow, Codex can do that when the image is attached or readable from the local workspace. If you later build a LensMind app, connect the same prompts and JSON schema to a vision API so users can upload one image and receive both text analysis and the rendered teaching image.
 
 ## Recommended Workflow
 

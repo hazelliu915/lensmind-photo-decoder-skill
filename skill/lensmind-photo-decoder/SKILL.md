@@ -19,6 +19,12 @@ sample photo
 
 Keep outputs practical for ordinary users and beginner photographers. Do not evaluate appearance. Do not encourage copying a photographer's work; extract reusable methods.
 
+## Two Modes
+
+Use Codex direct mode when the image is attached in the conversation or readable from the local workspace. In this mode, inspect the image directly, write the analysis, create Visual Annotation JSON v0.4, validate it, render the teaching image, and report the output path.
+
+Use ChatGPT manual mode only when Codex cannot inspect the image. In that case, ask the user to run the prompts in `references/photo-analysis-workflow.md` and save the returned JSON.
+
 ## Workspace Layout
 
 Assume a project root with this structure:
@@ -40,24 +46,23 @@ D:\Codex\Condex_Workspace
 ## Core Workflow
 
 1. Put one image in `samples/<type>/<image_id>.jpg`.
-2. Use `references/photo-analysis-workflow.md` for ChatGPT steps 1-3.
-3. Use `references/visual-annotation-json-v0.4.md` to generate annotation JSON.
-4. Save the JSON as `annotations/<image_id>.json`.
-5. Run validation:
+2. If Codex can inspect the image, generate the plain-language analysis and `annotations/<image_id>.json` directly.
+3. If Codex cannot inspect the image, use `references/photo-analysis-workflow.md` and `references/visual-annotation-json-v0.4.md` in ChatGPT, then save the JSON as `annotations/<image_id>.json`.
+4. Run validation:
 
 ```powershell
 python scripts/validate_annotations.py --root "D:\Codex\Condex_Workspace"
 ```
 
-6. Fix small schema or coordinate issues if validation fails.
-7. Render teaching images:
+5. Fix small schema or coordinate issues if validation fails.
+6. Render teaching images:
 
 ```powershell
 python scripts/render_annotations.py --root "D:\Codex\Condex_Workspace"
 ```
 
-8. Inspect the output image manually.
-9. If it passes, update `docs/approved-sample-library.md`.
+7. Inspect the output image manually.
+8. If it passes, update `docs/approved-sample-library.md`.
 
 ## Visual Annotation Rules
 
@@ -122,4 +127,3 @@ A sample passes when:
 - Labels do not seriously obscure the face.
 - The bottom panel is complete and does not cover the original image.
 - The sample can be explained as a reusable shooting method.
-
