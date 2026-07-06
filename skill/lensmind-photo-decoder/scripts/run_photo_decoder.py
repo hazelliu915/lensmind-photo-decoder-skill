@@ -20,7 +20,47 @@ def load_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def write_report(root, image_id, image_path, json_path, output_path):
+def first_annotation(annotations, *categories):
+    wanted = set(categories)
+    for item in annotations:
+        if item.get("category") in wanted:
+            return item
+    return {}
+
+
+def annotations_by_category(annotations, *categories):
+    wanted = set(categories)
+    return [item for item in annotations if item.get("category") in wanted]
+
+
+def bullet(label, text):
+    if not text:
+        return ""
+    return f"- {label}: {text}"
+
+
+def join_nonempty(lines):
+    return "\n".join(line for line in lines if line)
+
+
+def palette_text(palette):
+    parts = []
+    for item in palette:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name", "")
+        hex_value = item.get("hex", "")
+        parts.append(f"{name} {hex_value}".strip())
+    return " / ".join(parts)
+
+
+def read_optional_text(path):
+    if not path or not path.exists():
+        return ""
+    return path.read_text(encoding="utf-8-sig").strip()
+
+
+def write_report(root, image_id, image_path, json_path, output_path, analysis_file=None):
     data = load_json(json_path)
     reports_dir = root / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -30,43 +70,88 @@ def write_report(root, image_id, image_path, json_path, output_path):
     shooting = data.get("shooting_summary", {})
     annotations = data.get("annotations", [])
     palette = style.get("palette", [])
-    colors = " / ".join(
-        f"{item.get('name', '')} {item.get('hex', '')}".strip()
-        for item in palette
-        if isinstance(item, dict)
-    )
-    key_points = []
-    for item in annotations[:6]:
-        label = item.get("label", "")
-        description = item.get("description", "")
-        if label or description:
-            key_points.append(f"- {label}: {description}".strip())
+
+    light = first_annotation(annotations, "light_direction")
+    subject = first_annotation(annotations, "subject_position")
+    camera = first_annotation(annotations, "camera_position")
+    pose = first_annotation(annotations, "pose_direction")
+    composition_items = annotations_by_category(annotations, "composition_line", "negative_space")
+
+    composition_lines = [
+        f"- {item.get('label', '构图')}: {item.get('description', '')}"
+        for item in composition_items[:3]
+    ]
+    all_annotation_lines = [
+        f"- {item.get('label', '')}: {item.get('description', '')}".strip()
+        for item in annotations[:6]
+        if item.get("label") or item.get("description")
+    ]
+    optional_analysis = read_optional_text(analysis_file)
 
     text = f"""# {image_id} Photo Decoder Report
 
-## Summary
+## 1. 一句话总结
 
 {style.get("label", "未命名风格")}
 
 {style.get("description", "")}
 
-## How To Shoot
+## 2. 为什么好看
 
-{style.get("shooting_hint", "")}
+{join_nonempty([
+    bullet("画面结构", subject.get("description", "")),
+    bullet("光线氛围", light.get("description", "") or f'{shooting.get("light_temperature", "")}，{shooting.get("light_quality", "")}'.strip("，")),
+    bullet("环境与留白", " ".join(item.get("description", "") for item in composition_items[:2]).strip()),
+])}
 
-## Basic Shooting Notes
+## 3. 如果想拍，先记住这几件事
 
-- camera angle: {shooting.get("camera_angle", "")}
-- framing: {shooting.get("framing", "")}
-- camera distance: {shooting.get("camera_distance", "")}
-- light temperature: {shooting.get("light_temperature", "")}
-- light quality: {shooting.get("light_quality", "")}
-- lens feel: {shooting.get("lens_feel", "")}
-- main colors: {colors}
+- 场景: {style.get("shooting_hint", "")}
+- 人物站位: {subject.get("description", "让人物和环境产生关系，不要只站在空地。")}
+- 摄影师机位: {camera.get("description", "")}
+- 取景: {shooting.get("framing", "")}，{shooting.get("camera_angle", "")}，{shooting.get("camera_distance", "")}
+- 光线: {shooting.get("light_temperature", "")}，{shooting.get("light_quality", "")}
 
-## Key Annotations
+## 4. 光线
 
-{chr(10).join(key_points)}
+- 方向: {light.get("description", "需要根据原图继续判断。")}
+- 冷暖: {shooting.get("light_temperature", "")}
+- 光质: {shooting.get("light_quality", "")}
+
+## 5. 构图与机位
+
+{join_nonempty(composition_lines)}
+- 机位: {camera.get("description", "")}
+- 取景范围: {shooting.get("framing", "")}
+
+## 6. 姿势与引导
+
+- 姿势关系: {pose.get("description", "")}
+- 可用引导语: 身体放松，顺着画面里的线条或光线方向轻轻转过去；手不要用力，眼神不用瞪镜头，保持像正在看远处或想事情的状态。
+
+## 7. 色彩与后期方向
+
+- 主要色彩: {palette_text(palette)}
+- 调色方向: 保留这组颜色的主氛围，控制饱和度和对比度，让主体清楚但不要把环境修得太干净。
+- 注意: 肤色和环境色要分开处理，避免整体偏色过重。
+
+## 8. 参数推测
+
+- 镜头观感: {shooting.get("lens_feel", "")}
+- 焦段 / 光圈 / 快门 / ISO: 当前 JSON 未包含可靠参数推测；如果需要，可在视觉分析阶段补充，并标注置信度。
+
+## 9. 适合的约拍类型
+
+- 适合: 个人写真 / 情绪人像 / 城市或场景感内容 / 风格库参考。
+- 转 Shoot Planner: 适合，前提是补齐具体场景、时间、服装和现场引导语。
+
+## 10. 教学标注摘要
+
+{chr(10).join(all_annotation_lines)}
+
+## 11. 补充文字分析
+
+{optional_analysis if optional_analysis else "暂无额外分析文件。需要更完整的 1-3 步文字分析时，可保存为 reports/" + image_id + "-notes.md 后重新运行 runner。"}
 
 ## Files
 
@@ -79,6 +164,8 @@ def write_report(root, image_id, image_path, json_path, output_path):
 - face overlap: pending manual check
 - bottom panel: pending manual check
 - labels readable: pending manual check
+- arrows understandable: pending manual check
+- style summary useful: pending manual check
 """
     report_path.write_text(text, encoding="utf-8")
     return report_path
@@ -95,12 +182,14 @@ def main():
     parser.add_argument("image_id", help="Sample image_id, for example portrait-3.")
     parser.add_argument("--root", default=".", help="LensMind workspace root.")
     parser.add_argument("--skip-render", action="store_true", help="Only validate and write the text report.")
+    parser.add_argument("--analysis-file", help="Optional extra markdown/text analysis to embed in the report.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
     image_path = find_image(root / "samples", args.image_id)
     json_path = root / "annotations" / f"{args.image_id}.json"
     output_path = root / "outputs" / "annotations" / f"{args.image_id}-annotated.jpg"
+    analysis_file = Path(args.analysis_file) if args.analysis_file else root / "reports" / f"{args.image_id}-notes.md"
 
     if image_path is None:
         raise SystemExit(f"Image not found for image_id={args.image_id}")
@@ -113,7 +202,14 @@ def main():
     if not args.skip_render:
         run([python, str(script_dir / "render_annotations.py"), "--root", str(root), "--image-id", args.image_id])
 
-    report_path = write_report(root, args.image_id, image_path, json_path, output_path if output_path.exists() else "")
+    report_path = write_report(
+        root,
+        args.image_id,
+        image_path,
+        json_path,
+        output_path if output_path.exists() else "",
+        analysis_file if analysis_file.exists() else None,
+    )
     print(f"report: {report_path}")
     if output_path.exists():
         print(f"annotated: {output_path}")

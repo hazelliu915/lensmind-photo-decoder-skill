@@ -85,6 +85,21 @@ python skill/lensmind-photo-decoder/scripts/run_photo_decoder.py portrait-1 --ro
 
 This validates one JSON, renders one image, and writes one short report.
 
+The report includes a compact learning analysis:
+
+- why the photo works
+- how to shoot a similar method
+- light, composition, camera position, pose, color, and post-processing notes
+- a short visual checklist
+
+If Codex inspected the image directly, it can also save extra notes as:
+
+```text
+reports/portrait-1-notes.md
+```
+
+`run_photo_decoder.py` will embed those notes into the final report.
+
 If you need separate commands:
 
 ```powershell

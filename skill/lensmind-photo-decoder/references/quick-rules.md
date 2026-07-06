@@ -10,6 +10,14 @@ python scripts/run_photo_decoder.py portrait-3 --root "D:\Codex\Condex_Workspace
 
 This validates one JSON, renders one teaching image, and writes one report.
 
+If Codex inspected the image directly, first write compact notes to:
+
+```text
+reports/<image_id>-notes.md
+```
+
+The runner automatically embeds that file into the final report.
+
 ## Required JSON Fields
 
 Top level: `image_id`, `version`, `style_summary`, `shooting_summary`, `annotations`, `rendering_rules`.
@@ -46,5 +54,6 @@ visual check: pass / revise
 ## Output Files
 
 - report: `reports/<image_id>-analysis.md`
+- optional notes: `reports/<image_id>-notes.md`
 - json: `annotations/<image_id>.json`
 - annotated image: `outputs/annotations/<image_id>-annotated.jpg`

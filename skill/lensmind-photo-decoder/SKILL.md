@@ -40,21 +40,22 @@ D:\Codex\Condex_Workspace
 
 1. Read `references/quick-rules.md` for routine runs. Read full references only when schema changes or validation fails.
 2. Put one image in `samples/<type>/<image_id>.jpg`.
-3. Generate or update `annotations/<image_id>.json`. Use `annotations/_template.json` as the skeleton when helpful.
-4. Run one sample only:
+3. If inspecting the image directly, write compact analysis notes to `reports/<image_id>-notes.md`.
+4. Generate or update `annotations/<image_id>.json`. Use `annotations/_template.json` as the skeleton when helpful.
+5. Run one sample only:
 
 ```powershell
 python scripts/run_photo_decoder.py <image_id> --root "D:\Codex\Condex_Workspace"
 ```
 
-5. If needed, run separate commands:
+6. If needed, run separate commands:
 
 ```powershell
 python scripts/validate_annotations.py --root "D:\Codex\Condex_Workspace" --image-id <image_id>
 python scripts/render_annotations.py --root "D:\Codex\Condex_Workspace" --image-id <image_id>
 ```
 
-6. Inspect the rendered image with this checklist:
+7. Inspect the rendered image with this checklist:
 
 ```text
 visual check: pass / revise
@@ -65,7 +66,7 @@ visual check: pass / revise
 - style summary useful: pass / revise
 ```
 
-7. If it passes, update `docs/approved-sample-library.md`.
+8. If it passes, update `docs/approved-sample-library.md`.
 
 ## JSON Rules
 
@@ -87,6 +88,7 @@ Annotation rules:
 ## Scripts
 
 - `scripts/run_photo_decoder.py <image_id> --root <root>`: validate one sample, render one image, and write one report.
+- `reports/<image_id>-notes.md`: optional compact direct-image analysis that is embedded into the final report.
 - `scripts/validate_annotations.py --root <root> --image-id <image_id>`: validate one JSON.
 - `scripts/render_annotations.py --root <root> --image-id <image_id>`: render one annotated image.
 

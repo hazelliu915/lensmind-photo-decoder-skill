@@ -12,23 +12,23 @@ Codex should:
 
 1. Locate the image under `samples/*/<image_id>.jpg`.
 2. Inspect the image directly.
-3. Write a short plain-language analysis:
+3. Write a compact note file at `reports/<image_id>-notes.md`:
    - one-sentence style summary
-   - why it looks good
-   - where the subject stands
-   - where the photographer stands
-   - light direction, light quality, and light temperature
-   - camera angle and framing
-   - pose and guidance
+   - why it looks good, 3 bullets
+   - how to shoot it, 3-5 bullets
+   - light direction, quality, and temperature
+   - composition and camera position
+   - pose guidance
    - color and post-processing direction
+   - parameter guesses only when visible, with confidence
 4. Create `annotations/<image_id>.json` using Visual Annotation JSON v0.4.
-5. Run `scripts/validate_annotations.py`.
+5. Run `scripts/run_photo_decoder.py <image_id> --root <root>`.
 6. Fix obvious JSON schema or coordinate issues.
-7. Run `scripts/render_annotations.py`.
-8. Inspect the rendered image.
-9. Report:
+7. Inspect the rendered image.
+8. Report:
    - analysis summary
    - JSON path
+   - report path
    - rendered image path
    - whether it should enter the style library
 
