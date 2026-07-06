@@ -19,6 +19,8 @@ image_id 使用：[填写真实图片编号，例如 cafe-1]
 - version
 - style_summary
 - shooting_summary
+- light_analysis
+- technical_estimate
 - annotations
 - rendering_rules
 
@@ -43,6 +45,24 @@ shooting_summary 必须包含：
 - light_temperature：光的冷暖，例如偏暖、冷白、冷蓝。
 - light_quality：光质，例如柔光、硬光、闪光、路灯、侧前光。
 - lens_feel：镜头观感，例如中焦人像感、广角近距离感。
+
+light_analysis 用于文字报告，不算入 6 个图上标注，必须包含：
+- direction：明确写光从哪里来，例如画面左前方、右后方逆光、窗户从摄影师左侧来。
+- quality：光质，例如柔光、硬光、闪光、路灯、窗光。
+- temperature：光的冷暖，例如偏暖、冷白、冷蓝、冷暖混合。
+- confidence：high / medium / low。
+- evidence：判断依据，例如脸部哪边更亮、阴影方向、眼神光、高光边缘、背景灯位置。
+- shooting_adjustment：如果复刻，现场怎么调整光。
+
+technical_estimate 用于文字报告，不算入 6 个图上标注。每项都必须包含 value、confidence、note。
+建议包含：
+- focal_length
+- aperture
+- shutter_speed
+- iso
+- white_balance
+
+注意：参数只能推测，必须写 confidence，不能说绝对正确。
 
 annotations 最多输出 6 个主要标注，优先标注：
 - 光线方向

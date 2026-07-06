@@ -20,7 +20,7 @@ The runner automatically embeds that file into the final report.
 
 ## Required JSON Fields
 
-Top level: `image_id`, `version`, `style_summary`, `shooting_summary`, `annotations`, `rendering_rules`.
+Top level: `image_id`, `version`, `style_summary`, `shooting_summary`, `light_analysis`, `technical_estimate`, `annotations`, `rendering_rules`.
 
 Each annotation: `id`, `type`, `category`, `label`, `description`, `confidence`, `coordinates`.
 
@@ -29,6 +29,27 @@ Each annotation: `id`, `type`, `category`, `label`, `description`, `confidence`,
 - `confidence`: `high`, `medium`, `low`
 - `type`: `arrow`, `point`, `line`, `rect`, `polygon`, `polyline`, `camera_position`
 - common `category`: `light_direction`, `subject_position`, `camera_position`, `composition_line`, `negative_space`, `pose_direction`
+
+## Light And Technical Fields
+
+`light_analysis` is for the text report, not for drawing. It should include:
+
+- `direction`: clear light direction, such as "front right above", "left side backlight", or "window light from camera left".
+- `quality`: soft / hard / flash / street light / window light.
+- `temperature`: warm / cool / mixed.
+- `confidence`: `high`, `medium`, or `low`.
+- `evidence`: visible basis, such as shadow direction, catchlight, face brightness, highlight edge, or background light.
+- `shooting_adjustment`: how to adjust on set.
+
+`technical_estimate` is also for the text report. Every estimate must include `value`, `confidence`, and `note`.
+
+Recommended keys:
+
+- `focal_length`
+- `aperture`
+- `shutter_speed`
+- `iso`
+- `white_balance`
 
 ## Coordinates
 

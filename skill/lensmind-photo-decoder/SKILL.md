@@ -72,7 +72,7 @@ visual check: pass / revise
 
 Use Visual Annotation JSON v0.4.
 
-Required top-level fields: `image_id`, `version`, `style_summary`, `shooting_summary`, `annotations`, `rendering_rules`.
+Required top-level fields: `image_id`, `version`, `style_summary`, `shooting_summary`, `light_analysis`, `technical_estimate`, `annotations`, `rendering_rules`.
 
 Annotation rules:
 
@@ -84,6 +84,11 @@ Annotation rules:
 - Avoid arrows, labels, and boxes crossing eyes, nose, and mouth.
 - Prefer labels like `视线方向`, `看向方向`, `身体方向`, `主光`, `侧前光`, `机位`, `留白`, `人物主体`.
 - Avoid labels like `视觉动线` unless the user specifically wants professional wording.
+
+Report-only fields:
+
+- `light_analysis`: clear light direction, confidence, visible evidence, and on-set adjustment.
+- `technical_estimate`: focal length, aperture, shutter, ISO, and white balance guesses. Every item must include `value`, `confidence`, and `note`.
 
 ## Scripts
 

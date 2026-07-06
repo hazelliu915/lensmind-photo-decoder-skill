@@ -19,6 +19,41 @@
     "light_quality": "REPLACE_LIGHT_QUALITY",
     "lens_feel": "REPLACE_LENS_FEEL"
   },
+  "light_analysis": {
+    "direction": "REPLACE_CLEAR_LIGHT_DIRECTION",
+    "quality": "REPLACE_LIGHT_QUALITY",
+    "temperature": "REPLACE_LIGHT_TEMPERATURE",
+    "confidence": "medium",
+    "evidence": "REPLACE_VISIBLE_EVIDENCE_FOR_LIGHT_DIRECTION",
+    "shooting_adjustment": "REPLACE_HOW_TO_ADJUST_LIGHT_ON_SET"
+  },
+  "technical_estimate": {
+    "focal_length": {
+      "value": "REPLACE_FOCAL_LENGTH_ESTIMATE",
+      "confidence": "medium",
+      "note": "REPLACE_VISIBLE_BASIS"
+    },
+    "aperture": {
+      "value": "REPLACE_APERTURE_ESTIMATE",
+      "confidence": "medium",
+      "note": "REPLACE_VISIBLE_BASIS"
+    },
+    "shutter_speed": {
+      "value": "REPLACE_SHUTTER_ESTIMATE",
+      "confidence": "low",
+      "note": "REPLACE_VISIBLE_BASIS"
+    },
+    "iso": {
+      "value": "REPLACE_ISO_ESTIMATE",
+      "confidence": "low",
+      "note": "REPLACE_VISIBLE_BASIS"
+    },
+    "white_balance": {
+      "value": "REPLACE_WHITE_BALANCE_ESTIMATE",
+      "confidence": "medium",
+      "note": "REPLACE_VISIBLE_BASIS"
+    }
+  },
   "annotations": [
     {
       "id": "ann_001",

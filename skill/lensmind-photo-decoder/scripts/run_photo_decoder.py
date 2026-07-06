@@ -33,24 +33,19 @@ def annotations_by_category(annotations, *categories):
     return [item for item in annotations if item.get("category") in wanted]
 
 
-def bullet(label, text):
-    if not text:
-        return ""
-    return f"- {label}: {text}"
+def line(label, text):
+    return f"- {label}: {text}" if text else ""
 
 
 def join_nonempty(lines):
-    return "\n".join(line for line in lines if line)
+    return "\n".join(item for item in lines if item)
 
 
 def palette_text(palette):
     parts = []
     for item in palette:
-        if not isinstance(item, dict):
-            continue
-        name = item.get("name", "")
-        hex_value = item.get("hex", "")
-        parts.append(f"{name} {hex_value}".strip())
+        if isinstance(item, dict):
+            parts.append(f"{item.get('name', '')} {item.get('hex', '')}".strip())
     return " / ".join(parts)
 
 
@@ -58,6 +53,23 @@ def read_optional_text(path):
     if not path or not path.exists():
         return ""
     return path.read_text(encoding="utf-8-sig").strip()
+
+
+def estimate_line(estimates, key, label):
+    item = estimates.get(key, {})
+    if not isinstance(item, dict):
+        return ""
+    value = item.get("value", "")
+    confidence = item.get("confidence", "")
+    note = item.get("note", "")
+    if not value and not note:
+        return ""
+    suffix = []
+    if confidence:
+        suffix.append(f"confidence: {confidence}")
+    if note:
+        suffix.append(f"basis: {note}")
+    return f"- {label}: {value}" + (f" ({'; '.join(suffix)})" if suffix else "")
 
 
 def write_report(root, image_id, image_path, json_path, output_path, analysis_file=None):
@@ -68,8 +80,9 @@ def write_report(root, image_id, image_path, json_path, output_path, analysis_fi
 
     style = data.get("style_summary", {})
     shooting = data.get("shooting_summary", {})
+    light_analysis = data.get("light_analysis", {})
+    technical = data.get("technical_estimate", {})
     annotations = data.get("annotations", [])
-    palette = style.get("palette", [])
 
     light = first_annotation(annotations, "light_direction")
     subject = first_annotation(annotations, "subject_position")
@@ -77,81 +90,98 @@ def write_report(root, image_id, image_path, json_path, output_path, analysis_fi
     pose = first_annotation(annotations, "pose_direction")
     composition_items = annotations_by_category(annotations, "composition_line", "negative_space")
 
+    light_direction = light_analysis.get("direction") or light.get("description", "")
+    light_evidence = light_analysis.get("evidence", "")
+    light_adjustment = light_analysis.get("shooting_adjustment", "")
+    light_confidence = light_analysis.get("confidence", "")
+
     composition_lines = [
-        f"- {item.get('label', '构图')}: {item.get('description', '')}"
+        f"- {item.get('label', 'composition')}: {item.get('description', '')}"
         for item in composition_items[:3]
     ]
-    all_annotation_lines = [
+    annotation_lines = [
         f"- {item.get('label', '')}: {item.get('description', '')}".strip()
         for item in annotations[:6]
         if item.get("label") or item.get("description")
     ]
+    parameter_lines = join_nonempty([
+        estimate_line(technical, "focal_length", "focal length"),
+        estimate_line(technical, "aperture", "aperture"),
+        estimate_line(technical, "shutter_speed", "shutter speed"),
+        estimate_line(technical, "iso", "ISO"),
+        estimate_line(technical, "white_balance", "white balance"),
+    ])
+    if not parameter_lines:
+        parameter_lines = "- focal length / aperture / shutter / ISO: not estimated yet; add `technical_estimate` with confidence when visible."
+
     optional_analysis = read_optional_text(analysis_file)
 
-    text = f"""# {image_id} Photo Decoder Report
+    report = f"""# {image_id} Photo Decoder Report
 
-## 1. 一句话总结
+## 1. Summary
 
-{style.get("label", "未命名风格")}
+{style.get("label", "Untitled style")}
 
 {style.get("description", "")}
 
-## 2. 为什么好看
+## 2. Why It Works
 
 {join_nonempty([
-    bullet("画面结构", subject.get("description", "")),
-    bullet("光线氛围", light.get("description", "") or f'{shooting.get("light_temperature", "")}，{shooting.get("light_quality", "")}'.strip("，")),
-    bullet("环境与留白", " ".join(item.get("description", "") for item in composition_items[:2]).strip()),
+    line("composition", subject.get("description", "")),
+    line("light", light_direction or f'{shooting.get("light_temperature", "")}, {shooting.get("light_quality", "")}'.strip(", ")),
+    line("space", " ".join(item.get("description", "") for item in composition_items[:2]).strip()),
 ])}
 
-## 3. 如果想拍，先记住这几件事
+## 3. How To Shoot
 
-- 场景: {style.get("shooting_hint", "")}
-- 人物站位: {subject.get("description", "让人物和环境产生关系，不要只站在空地。")}
-- 摄影师机位: {camera.get("description", "")}
-- 取景: {shooting.get("framing", "")}，{shooting.get("camera_angle", "")}，{shooting.get("camera_distance", "")}
-- 光线: {shooting.get("light_temperature", "")}，{shooting.get("light_quality", "")}
+- scene: {style.get("shooting_hint", "")}
+- subject position: {subject.get("description", "")}
+- camera position: {camera.get("description", "")}
+- framing: {shooting.get("framing", "")}; {shooting.get("camera_angle", "")}; {shooting.get("camera_distance", "")}
+- light: {shooting.get("light_temperature", "")}; {shooting.get("light_quality", "")}
 
-## 4. 光线
+## 4. Light
 
-- 方向: {light.get("description", "需要根据原图继续判断。")}
-- 冷暖: {shooting.get("light_temperature", "")}
-- 光质: {shooting.get("light_quality", "")}
+- direction: {light_direction or "Needs image-level judgment."}
+- confidence: {light_confidence or "not set"}
+- basis: {light_evidence or "not set"}
+- temperature: {shooting.get("light_temperature", "")}
+- quality: {shooting.get("light_quality", "")}
+- shooting adjustment: {light_adjustment or "Turn the face toward the main light first, then adjust camera position or add gentle fill."}
 
-## 5. 构图与机位
+## 5. Composition And Camera
 
 {join_nonempty(composition_lines)}
-- 机位: {camera.get("description", "")}
-- 取景范围: {shooting.get("framing", "")}
+- camera: {camera.get("description", "")}
+- framing: {shooting.get("framing", "")}
 
-## 6. 姿势与引导
+## 6. Pose And Direction
 
-- 姿势关系: {pose.get("description", "")}
-- 可用引导语: 身体放松，顺着画面里的线条或光线方向轻轻转过去；手不要用力，眼神不用瞪镜头，保持像正在看远处或想事情的状态。
+- pose: {pose.get("description", "")}
+- field direction: Relax the body, turn slightly with the light or scene line, keep hands soft, and avoid staring stiffly into the lens.
 
-## 7. 色彩与后期方向
+## 7. Color And Post
 
-- 主要色彩: {palette_text(palette)}
-- 调色方向: 保留这组颜色的主氛围，控制饱和度和对比度，让主体清楚但不要把环境修得太干净。
-- 注意: 肤色和环境色要分开处理，避免整体偏色过重。
+- palette: {palette_text(style.get("palette", []))}
+- post direction: Keep the main color mood, control saturation and contrast, and separate skin tone from environment color.
 
-## 8. 参数推测
+## 8. Technical Estimate
 
-- 镜头观感: {shooting.get("lens_feel", "")}
-- 焦段 / 光圈 / 快门 / ISO: 当前 JSON 未包含可靠参数推测；如果需要，可在视觉分析阶段补充，并标注置信度。
+- lens feel: {shooting.get("lens_feel", "")}
+{parameter_lines}
 
-## 9. 适合的约拍类型
+## 9. Booking Fit
 
-- 适合: 个人写真 / 情绪人像 / 城市或场景感内容 / 风格库参考。
-- 转 Shoot Planner: 适合，前提是补齐具体场景、时间、服装和现场引导语。
+- fit: portrait / mood portrait / location-based content / style-library reference.
+- shoot planner: suitable after adding exact location, time, wardrobe, and on-set prompts.
 
-## 10. 教学标注摘要
+## 10. Annotation Summary
 
-{chr(10).join(all_annotation_lines)}
+{chr(10).join(annotation_lines)}
 
-## 11. 补充文字分析
+## 11. Extra Notes
 
-{optional_analysis if optional_analysis else "暂无额外分析文件。需要更完整的 1-3 步文字分析时，可保存为 reports/" + image_id + "-notes.md 后重新运行 runner。"}
+{optional_analysis if optional_analysis else f"No extra notes. For fuller step 1-3 analysis, save notes to reports/{image_id}-notes.md and rerun."}
 
 ## Files
 
@@ -167,7 +197,7 @@ def write_report(root, image_id, image_path, json_path, output_path, analysis_fi
 - arrows understandable: pending manual check
 - style summary useful: pending manual check
 """
-    report_path.write_text(text, encoding="utf-8")
+    report_path.write_text(report, encoding="utf-8")
     return report_path
 
 
@@ -182,7 +212,7 @@ def main():
     parser.add_argument("image_id", help="Sample image_id, for example portrait-3.")
     parser.add_argument("--root", default=".", help="LensMind workspace root.")
     parser.add_argument("--skip-render", action="store_true", help="Only validate and write the text report.")
-    parser.add_argument("--analysis-file", help="Optional extra markdown/text analysis to embed in the report.")
+    parser.add_argument("--analysis-file", help="Optional markdown/text analysis to embed in the report.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
