@@ -77,22 +77,32 @@ Ask ChatGPT to generate JSON for the same `image_id`.
 annotations/portrait-1.json
 ```
 
-6. Validate:
+6. Run one sample:
 
 ```powershell
-python skill/lensmind-photo-decoder/scripts/validate_annotations.py --root "path\to\your\workspace"
+python skill/lensmind-photo-decoder/scripts/run_photo_decoder.py portrait-1 --root "path\to\your\workspace"
 ```
 
-7. Render:
+This validates one JSON, renders one image, and writes one short report.
+
+If you need separate commands:
 
 ```powershell
-python skill/lensmind-photo-decoder/scripts/render_annotations.py --root "path\to\your\workspace"
+python skill/lensmind-photo-decoder/scripts/validate_annotations.py --root "path\to\your\workspace" --image-id portrait-1
+python skill/lensmind-photo-decoder/scripts/render_annotations.py --root "path\to\your\workspace" --image-id portrait-1
 ```
 
-The rendered image will be saved to:
+The outputs will be saved to:
 
 ```text
+reports/portrait-1-analysis.md
 outputs/annotations/portrait-1-annotated.jpg
+```
+
+To skip rendering and only write the report:
+
+```powershell
+python skill/lensmind-photo-decoder/scripts/run_photo_decoder.py portrait-1 --root "path\to\your\workspace" --skip-render
 ```
 
 ## Use As A Codex Skill
@@ -114,7 +124,7 @@ Copy-Item -Recurse -Force "skill\lensmind-photo-decoder" "D:\Codex\skills\lensmi
 After that, you can ask Codex:
 
 ```text
-Use $lensmind-photo-decoder. I added portrait-1.jpg and portrait-1.json. Please validate and render it.
+Use $lensmind-photo-decoder. I added portrait-1.jpg and portrait-1.json. Please run Photo Decoder for portrait-1.
 ```
 
 If the skill is not installed globally, you can still point Codex to the local skill path in this repo.

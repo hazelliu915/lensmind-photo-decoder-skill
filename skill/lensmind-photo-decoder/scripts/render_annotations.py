@@ -263,9 +263,20 @@ def render_one(json_path, samples_dir, output_dir):
     return out_path
 
 
+def resolve_paths(annotations_dir, image_id=None, file_path=None):
+    if image_id and file_path:
+        raise SystemExit("Use either --image-id or --file, not both.")
+    if image_id:
+        return [annotations_dir / f"{image_id}.json"]
+    if file_path:
+        return [Path(file_path)]
+    return sorted(path for path in annotations_dir.glob("*.json") if not path.name.startswith("_"))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Render LensMind teaching annotation images.")
     parser.add_argument("--root", default=".", help="LensMind workspace root.")
+    parser.add_argument("--image-id", help="Render annotations/<image-id>.json only.")
     parser.add_argument("--file", help="Render one JSON file instead of all annotations.")
     args = parser.parse_args()
 
@@ -273,9 +284,13 @@ def main():
     annotations_dir = root / "annotations"
     samples_dir = root / "samples"
     output_dir = root / "outputs" / "annotations"
-    paths = [Path(args.file)] if args.file else sorted(annotations_dir.glob("*.json"))
+    paths = resolve_paths(annotations_dir, args.image_id, args.file)
 
-    outputs = [render_one(path, samples_dir, output_dir) for path in paths]
+    outputs = []
+    for path in paths:
+        if not path.exists():
+            raise FileNotFoundError(f"JSON file not found: {path}")
+        outputs.append(render_one(path, samples_dir, output_dir))
     for output in outputs:
         print(output)
 

@@ -1,0 +1,58 @@
+{
+  "image_id": "REPLACE_IMAGE_ID",
+  "version": "LensMind Visual Annotation JSON v0.4",
+  "style_summary": {
+    "label": "REPLACE_STYLE_LABEL",
+    "description": "REPLACE_ONE_SENTENCE_STYLE_DESCRIPTION",
+    "palette": [
+      { "name": "REPLACE_COLOR_1", "hex": "#000000" },
+      { "name": "REPLACE_COLOR_2", "hex": "#000000" },
+      { "name": "REPLACE_COLOR_3", "hex": "#000000" }
+    ],
+    "shooting_hint": "REPLACE_SIMPLE_SHOOTING_HINT"
+  },
+  "shooting_summary": {
+    "camera_angle": "REPLACE_CAMERA_ANGLE",
+    "framing": "REPLACE_FRAMING",
+    "camera_distance": "REPLACE_CAMERA_DISTANCE",
+    "light_temperature": "REPLACE_LIGHT_TEMPERATURE",
+    "light_quality": "REPLACE_LIGHT_QUALITY",
+    "lens_feel": "REPLACE_LENS_FEEL"
+  },
+  "annotations": [
+    {
+      "id": "ann_001",
+      "type": "arrow",
+      "category": "light_direction",
+      "label": "主光",
+      "description": "REPLACE_LIGHT_DESCRIPTION",
+      "confidence": "medium",
+      "coordinates": {
+        "from": { "x": 0.10, "y": 0.20 },
+        "to": { "x": 0.45, "y": 0.35 }
+      }
+    },
+    {
+      "id": "ann_002",
+      "type": "rect",
+      "category": "subject_position",
+      "label": "人物主体",
+      "description": "REPLACE_SUBJECT_DESCRIPTION",
+      "confidence": "medium",
+      "coordinates": {
+        "x": 0.35,
+        "y": 0.20,
+        "width": 0.35,
+        "height": 0.65
+      }
+    }
+  ],
+  "rendering_rules": {
+    "coordinate_system": "normalized_0_1",
+    "max_annotations": 6,
+    "avoid_face_overlap": true,
+    "confidence_enum": ["high", "medium", "low"],
+    "show_label_on_image": true,
+    "show_description_on_hover": true
+  }
+}

@@ -136,19 +136,35 @@ def validate_file(path, samples_dir):
     return errors
 
 
+def resolve_paths(annotations_dir, image_id=None, file_path=None):
+    if image_id and file_path:
+        raise SystemExit("Use either --image-id or --file, not both.")
+    if image_id:
+        return [annotations_dir / f"{image_id}.json"]
+    if file_path:
+        return [Path(file_path)]
+    return sorted(path for path in annotations_dir.glob("*.json") if not path.name.startswith("_"))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Validate LensMind Visual Annotation JSON v0.4 files.")
     parser.add_argument("--root", default=".", help="LensMind workspace root.")
+    parser.add_argument("--image-id", help="Validate annotations/<image-id>.json only.")
     parser.add_argument("--file", help="Validate one JSON file instead of all annotations.")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
     samples_dir = root / "samples"
     annotations_dir = root / "annotations"
-    paths = [Path(args.file)] if args.file else sorted(annotations_dir.glob("*.json"))
+    paths = resolve_paths(annotations_dir, args.image_id, args.file)
 
     failed = False
     for path in paths:
+        if not path.exists():
+            failed = True
+            print(f"FAIL {path.name}")
+            print(f"  - file not found: {path}")
+            continue
         errors = validate_file(path, samples_dir)
         if errors:
             failed = True

@@ -15,6 +15,7 @@ venv/
 /samples/
 /annotations/
 /outputs/
+/reports/
 
 # OS and editor files
 .DS_Store

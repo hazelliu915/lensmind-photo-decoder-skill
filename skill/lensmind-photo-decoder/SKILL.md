@@ -1,81 +1,77 @@
 ---
 name: lensmind-photo-decoder
-description: Analyze photography samples for LensMind and turn them into plain-language photo analysis, Visual Annotation JSON, rendered teaching annotation images, approved sample-library entries, and Shoot Planner drafts. Use when the user mentions LensMind, Photo Decoder, sample photo analysis, photography sample workflows, annotation JSON, teaching annotation images, or converting a photo analysis into a shoot plan.
+description: Analyze photography samples for LensMind and turn them into plain-language photo analysis reports, Visual Annotation JSON, rendered teaching annotation images, approved sample-library entries, and Shoot Planner drafts. Use when the user mentions LensMind, Photo Decoder, sample photo analysis, photography sample workflows, annotation JSON, teaching annotation images, or converting a photo analysis into a shoot plan.
 ---
 
 # LensMind Photo Decoder
 
-Use this skill to run the LensMind sample-analysis workflow:
+Use this skill to run the LensMind sample workflow:
 
 ```text
-sample photo
--> plain-language photo analysis
--> Visual Annotation JSON v0.4
--> JSON validation
--> teaching annotation image
--> approved sample-library entry
--> optional Shoot Planner
+sample photo -> short report -> Visual Annotation JSON v0.4 -> validation -> teaching annotation image
 ```
 
 Keep outputs practical for ordinary users and beginner photographers. Do not evaluate appearance. Do not encourage copying a photographer's work; extract reusable methods.
 
-## Two Modes
+## Modes
 
-Use Codex direct mode when the image is attached in the conversation or readable from the local workspace. In this mode, inspect the image directly, write the analysis, create Visual Annotation JSON v0.4, validate it, render the teaching image, and report the output path.
+Use Codex direct mode when the image is attached or readable from the local workspace. Inspect the image directly, write the short analysis, create `annotations/<image_id>.json`, validate it, render the teaching image, and report paths.
 
-Use ChatGPT manual mode only when Codex cannot inspect the image. In that case, ask the user to run the prompts in `references/photo-analysis-workflow.md` and save the returned JSON.
+Use ChatGPT manual mode only when Codex cannot inspect the image. Ask the user to use `references/photo-analysis-workflow.md` and `references/visual-annotation-json-v0.4.md`, then save the returned JSON.
 
 ## Workspace Layout
 
-Assume a project root with this structure:
+Assume a project root with:
 
 ```text
 samples/<type>/<image_id>.jpg
 annotations/<image_id>.json
+reports/<image_id>-analysis.md
 outputs/annotations/<image_id>-annotated.jpg
-docs/
-prompts/
 ```
 
-For the current LensMind workspace, the root is:
+Current LensMind root:
 
 ```text
 D:\Codex\Condex_Workspace
 ```
 
-## Core Workflow
+## Daily Workflow
 
-1. Put one image in `samples/<type>/<image_id>.jpg`.
-2. If Codex can inspect the image, generate the plain-language analysis and `annotations/<image_id>.json` directly.
-3. If Codex cannot inspect the image, use `references/photo-analysis-workflow.md` and `references/visual-annotation-json-v0.4.md` in ChatGPT, then save the JSON as `annotations/<image_id>.json`.
-4. Run validation:
-
-```powershell
-python scripts/validate_annotations.py --root "D:\Codex\Condex_Workspace"
-```
-
-5. Fix small schema or coordinate issues if validation fails.
-6. Render teaching images:
+1. Read `references/quick-rules.md` for routine runs. Read full references only when schema changes or validation fails.
+2. Put one image in `samples/<type>/<image_id>.jpg`.
+3. Generate or update `annotations/<image_id>.json`. Use `annotations/_template.json` as the skeleton when helpful.
+4. Run one sample only:
 
 ```powershell
-python scripts/render_annotations.py --root "D:\Codex\Condex_Workspace"
+python scripts/run_photo_decoder.py <image_id> --root "D:\Codex\Condex_Workspace"
 ```
 
-7. Inspect the output image manually.
-8. If it passes, update `docs/approved-sample-library.md`.
+5. If needed, run separate commands:
 
-## Visual Annotation Rules
+```powershell
+python scripts/validate_annotations.py --root "D:\Codex\Condex_Workspace" --image-id <image_id>
+python scripts/render_annotations.py --root "D:\Codex\Condex_Workspace" --image-id <image_id>
+```
+
+6. Inspect the rendered image with this checklist:
+
+```text
+visual check: pass / revise
+- face overlap: pass / revise
+- bottom panel: pass / revise
+- labels readable: pass / revise
+- arrows understandable: pass / revise
+- style summary useful: pass / revise
+```
+
+7. If it passes, update `docs/approved-sample-library.md`.
+
+## JSON Rules
 
 Use Visual Annotation JSON v0.4.
 
-Required top-level fields:
-
-- `image_id`
-- `version`
-- `style_summary`
-- `shooting_summary`
-- `annotations`
-- `rendering_rules`
+Required top-level fields: `image_id`, `version`, `style_summary`, `shooting_summary`, `annotations`, `rendering_rules`.
 
 Annotation rules:
 
@@ -88,42 +84,28 @@ Annotation rules:
 - Prefer labels like `视线方向`, `看向方向`, `身体方向`, `主光`, `侧前光`, `机位`, `留白`, `人物主体`.
 - Avoid labels like `视觉动线` unless the user specifically wants professional wording.
 
-Rendering rules:
-
-- Labels use the same color family as their annotation line/box.
-- The bottom style panel is appended below the image, not over the photo.
-- The bottom panel shows style, palette, shooting hint, camera angle, light temperature, and framing.
-
 ## Scripts
 
-`scripts/validate_annotations.py`
-
-- Validates v0.4 JSON files.
-- Checks `image_id` to image-file matching.
-- Checks required fields, confidence enum, annotation count, and coordinate ranges.
-
-`scripts/render_annotations.py`
-
-- Renders every valid JSON in `annotations/`.
-- Finds matching images under `samples/*/`.
-- Draws arrows, points, rectangles, polygons, polylines, camera position, labels, and the bottom summary panel.
+- `scripts/run_photo_decoder.py <image_id> --root <root>`: validate one sample, render one image, and write one report.
+- `scripts/validate_annotations.py --root <root> --image-id <image_id>`: validate one JSON.
+- `scripts/render_annotations.py --root <root> --image-id <image_id>`: render one annotated image.
 
 ## References
 
-Read only the needed reference:
-
-- `references/photo-analysis-workflow.md`: ChatGPT steps for Summary, plain-language explanation, and professional analysis.
-- `references/visual-annotation-json-v0.4.md`: JSON generation prompt and schema.
-- `references/shoot-planner-from-photo-analysis.md`: Convert a passed analysis into a Shoot Planner.
+- `references/quick-rules.md`: daily low-token rules.
+- `references/codex-direct-mode.md`: direct image inspection workflow.
+- `references/photo-analysis-workflow.md`: full ChatGPT text-analysis prompts.
+- `references/visual-annotation-json-v0.4.md`: full JSON prompt and schema.
+- `references/shoot-planner-from-photo-analysis.md`: convert a passed analysis into a Shoot Planner.
 
 ## Acceptance Criteria
 
 A sample passes when:
 
 - The image and JSON filenames match the `image_id`.
-- `validate_annotations.py` passes.
-- `render_annotations.py` creates `<image_id>-annotated.jpg`.
-- The rendered image is readable.
+- Validation passes.
+- `reports/<image_id>-analysis.md` exists.
+- `outputs/annotations/<image_id>-annotated.jpg` exists.
 - Labels do not seriously obscure the face.
 - The bottom panel is complete and does not cover the original image.
 - The sample can be explained as a reusable shooting method.
