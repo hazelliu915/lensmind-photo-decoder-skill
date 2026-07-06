@@ -79,6 +79,36 @@ The rendered image will be saved to:
 outputs/annotations/portrait-1-annotated.jpg
 ```
 
+## Use As A Codex Skill
+
+To make Codex discover the skill automatically, copy this folder:
+
+```text
+skill/lensmind-photo-decoder
+```
+
+into your Codex skills directory.
+
+Example:
+
+```powershell
+Copy-Item -Recurse -Force "skill\lensmind-photo-decoder" "D:\Codex\skills\lensmind-photo-decoder"
+```
+
+After that, you can ask Codex:
+
+```text
+Use $lensmind-photo-decoder. I added portrait-1.jpg and portrait-1.json. Please validate and render it.
+```
+
+If the skill is not installed globally, you can still point Codex to the local skill path in this repo.
+
+## What Still Requires A Vision Model
+
+The rendering step is deterministic and local.
+
+The first text analysis step requires a vision-capable AI model because the model must actually see the photo. If you are using ChatGPT, upload one photo and use the prompts in `references/`. If you later connect LensMind to a vision API, this same workflow can become fully automatic.
+
 ## Recommended Workflow
 
 For each sample, keep filenames consistent:
