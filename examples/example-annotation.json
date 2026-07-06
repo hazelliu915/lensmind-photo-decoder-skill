@@ -1,0 +1,44 @@
+{
+  "image_id": "portrait-1",
+  "version": "LensMind Visual Annotation JSON v0.4",
+  "style_summary": {
+    "label": "暖调窗边人像",
+    "description": "画面以柔和暖光和安静环境营造自然、轻松的人像氛围。",
+    "palette": [
+      { "name": "暖米色", "hex": "#D8B98A" },
+      { "name": "深棕色", "hex": "#5A3A28" },
+      { "name": "柔肤色", "hex": "#E8B9A6" }
+    ],
+    "shooting_hint": "找一扇有柔光的窗，让人物靠近光源，背景保持简单。"
+  },
+  "shooting_summary": {
+    "camera_angle": "平视略低机位",
+    "framing": "半身人像",
+    "camera_distance": "中近距离",
+    "light_temperature": "偏暖",
+    "light_quality": "窗边柔光",
+    "lens_feel": "中焦人像感"
+  },
+  "annotations": [
+    {
+      "id": "ann_001",
+      "type": "arrow",
+      "category": "light_direction",
+      "label": "主光",
+      "description": "主光从画面左侧窗边进入，照亮人物脸部。",
+      "confidence": "medium",
+      "coordinates": {
+        "from": { "x": 0.12, "y": 0.22 },
+        "to": { "x": 0.45, "y": 0.38 }
+      }
+    }
+  ],
+  "rendering_rules": {
+    "coordinate_system": "normalized_0_1",
+    "max_annotations": 6,
+    "avoid_face_overlap": true,
+    "confidence_enum": ["high", "medium", "low"],
+    "show_label_on_image": true,
+    "show_description_on_hover": true
+  }
+}
